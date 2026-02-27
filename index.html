@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>May's Lexicon</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0c0e;
+    --surface: #181317;
+    --card: #201820;
+    --card2: #261e26;
+    --border: #332533;
+    --accent: #d4847a;
+    --accent2: #e8b4ae;
+    --accent3: #c4607a;
+    --text: #f5f0f2;
+    --muted: #9a8a90;
+    --muted2: #7a6a72;
+    --green: #7abfa0;
+    --greenBg: rgba(122,191,160,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 100px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Layered atmospheric background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 15% 10%, rgba(212,132,122,0.10) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 50% at 85% 85%, rgba(196,96,122,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(212,132,122,0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Subtle grain */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  * { position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    max-width: 600px;
+    padding: 48px 0 40px;
+    text-align: center;
+    animation: fadeDown 1s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .header-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .header-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 10vw, 82px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .header-name em {
+    font-style: italic;
+    color: var(--accent2);
+    display: block;
+    font-size: 0.55em;
+    letter-spacing: 0.25em;
+    font-weight: 300;
+    margin-top: 10px;
+    text-transform: uppercase;
+  }
+
+  .header-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 20px auto 16px;
+  }
+
+  .date-badge {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    font-weight: 300;
+  }
+
+  /* ── STREAK BANNER ── */
+  .streak-banner {
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.9s 0.1s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .streak-inner {
+    background: linear-gradient(135deg, rgba(212,132,122,0.12), rgba(196,96,122,0.08));
+    border: 1px solid rgba(212,132,122,0.2);
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .streak-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .streak-flame {
+    font-size: 22px;
+    filter: drop-shadow(0 0 6px rgba(212,132,122,0.5));
+    animation: flicker 2s ease-in-out infinite;
+  }
+
+  .streak-text {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .streak-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--accent2);
+    line-height: 1;
+  }
+
+  .greeting {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ── STATS ── */
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.9s 0.15s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .stat {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .stat:hover {
+    border-color: rgba(212,132,122,0.3);
+    transform: translateY(-2px);
+  }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--accent2);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: var(--muted2);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-row {
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.9s 0.2s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted2);
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: visible;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.8s cubic-bezier(0.22,1,0.36,1);
+    position: relative;
+  }
+
+  .progress-dot {
+    position: absolute;
+    right: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent2);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(232,180,174,0.6);
+  }
+
+  /* ── MAIN WORD CARD ── */
+  .card {
+    width: 100%;
+    max-width: 600px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 52px 48px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.9s 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  /* Decorative corner flourish */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(ellipse at top right, rgba(212,132,122,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 5%, var(--accent3) 30%, var(--accent2) 70%, transparent 95%);
+    opacity: 0.4;
+  }
+
+  /* Decorative quotation mark */
+  .card-deco {
+    position: absolute;
+    top: 28px;
+    right: 36px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 100px;
+    font-weight: 300;
+    color: rgba(212,132,122,0.07);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .card-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0.9;
+  }
+
+  .card-label-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .word {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 9vw, 80px);
+    font-weight: 300;
+    line-height: 0.95;
+    margin-bottom: 14px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .phonetic {
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 10px;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  .pos {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(212,132,122,0.25);
+    border-radius: 20px;
+    padding: 3px 12px;
+    margin-bottom: 32px;
+    background: rgba(212,132,122,0.05);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .divider-icon {
+    color: var(--muted2);
+    font-size: 12px;
+    opacity: 0.5;
+  }
+
+  .definition {
+    font-size: 17px;
+    line-height: 1.75;
+    color: #cfc5c9;
+    margin-bottom: 24px;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+
+  .example {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--muted);
+    border-left: 2px solid var(--accent3);
+    padding: 4px 0 4px 18px;
+    margin-bottom: 44px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 17px 24px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.06);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn:hover::before { opacity: 1; }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-know {
+    background: linear-gradient(135deg, #3a6b56, #4d8f74);
+    color: #b8f0d8;
+    border: 1px solid rgba(122,191,160,0.25);
+    box-shadow: 0 4px 20px rgba(77,143,116,0.2);
+  }
+
+  .btn-know:hover {
+    box-shadow: 0 6px 28px rgba(77,143,116,0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-dontknow {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-dontknow:hover {
+    border-color: rgba(212,132,122,0.3);
+    color: var(--accent2);
+    transform: translateY(-1px);
+  }
+
+  /* ── REVIEW ── */
+  .review-header {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.7s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .review-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 300;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .review-title em {
+    font-style: italic;
+    color: var(--accent2);
+  }
+
+  .review-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.03em;
+  }
+
+  .review-card {
+    width: 100%;
+    max-width: 600px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 32px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .review-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent3), var(--accent2));
+    border-radius: 3px 0 0 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .review-card:hover, .review-card.expanded {
+    border-color: rgba(212,132,122,0.3);
+    transform: translateX(4px);
+    background: var(--card2);
+  }
+
+  .review-card:hover::before, .review-card.expanded::before {
+    opacity: 1;
+  }
+
+  .rc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .rc-word {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 300;
+    margin-bottom: 4px;
+  }
+
+  .rc-phonetic {
+    font-size: 11px;
+    color: var(--muted2);
+    font-style: italic;
+    letter-spacing: 0.02em;
+  }
+
+  .rc-toggle {
+    font-size: 18px;
+    color: var(--muted2);
+    transition: transform 0.3s, color 0.2s;
+    margin-top: 6px;
+  }
+
+  .review-card.expanded .rc-toggle {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
+  .rc-definition {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 16px;
+    font-size: 14px;
+    color: #b8adb2;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .review-card.expanded .rc-definition { display: block; }
+
+  .rc-example {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted2);
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  .rc-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .rc-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .rc-btn-know {
+    background: var(--greenBg);
+    color: var(--green);
+    border: 1px solid rgba(122,191,160,0.3);
+  }
+
+  .rc-btn-still {
+    background: var(--surface);
+    color: var(--muted2);
+    border: 1px solid var(--border);
+  }
+
+  .rc-btn:hover { opacity: 0.8; transform: translateY(-1px); }
+  .rc-btn:active { transform: scale(0.97); }
+
+  /* ── CONTINUE BTN ── */
+  .continue-btn {
+    width: 100%;
+    max-width: 600px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent), var(--accent2));
+    color: #1a0a0e;
+    border: none;
+    border-radius: 16px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+    animation: fadeUp 0.6s ease both;
+    box-shadow: 0 8px 32px rgba(196,96,122,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .continue-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .continue-btn:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 12px 40px rgba(196,96,122,0.4);
+  }
+
+  .continue-btn:hover::before { opacity: 1; }
+  .continue-btn:active { transform: scale(0.98); }
+
+  /* ── ALL DONE ── */
+  .done-screen {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .done-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 52px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .done-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+    opacity: 0.5;
+  }
+
+  .done-icon {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 24px;
+    animation: floatUp 3s ease-in-out infinite;
+  }
+
+  .done-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    font-weight: 300;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+
+  .done-sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 360px;
+    margin: 0 auto 32px;
+    font-weight: 300;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--card2);
+    border: 1px solid rgba(212,132,122,0.2);
+    border-radius: 12px;
+    padding: 13px 28px;
+    font-size: 13px;
+    color: var(--text);
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+    z-index: 999;
+    white-space: nowrap;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    letter-spacing: 0.02em;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── FOOTER ── */
+  .footer {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    margin-top: 48px;
+    padding-bottom: 20px;
+    font-size: 10px;
+    color: var(--muted2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes flicker {
+    0%, 100% { transform: scale(1) rotate(-2deg); }
+    50% { transform: scale(1.08) rotate(2deg); }
+  }
+  @keyframes floatUp {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes slideOutLeft {
+    to { opacity: 0; transform: translateX(-50px) scale(0.96); }
+  }
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px) scale(0.96); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .slide-out-left { animation: slideOutLeft 0.35s ease both; }
+  .slide-in-right { animation: slideInRight 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .card { padding: 36px 28px; }
+    header { padding-top: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Personal Dictionary</div>
+  <div class="header-name">
+    May's
+    <em>Lexicon</em>
+  </div>
+  <div class="header-line"></div>
+  <div class="date-badge" id="dateBadge"></div>
+</header>
+
+<div id="app"></div>
+
+<div class="footer">crafted for May · one word at a time</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Word Bank ───────────────────────────────────────────────────────────────
+const WORDS = [
+  { word: "Ephemeral", phonetic: "/ɪˈfem.ər.əl/", pos: "adjective", definition: "Lasting for a very short time; transitory.", example: "The beauty of cherry blossoms is ephemeral — here one week, gone the next." },
+  { word: "Mellifluous", phonetic: "/məˈlɪf.lu.əs/", pos: "adjective", definition: "Sweet or musical; pleasant to hear.", example: "Her mellifluous voice could calm even the most anxious crowd." },
+  { word: "Sonder", phonetic: "/ˈsɒn.dər/", pos: "noun", definition: "The realization that every passerby has a life as vivid and complex as your own.", example: "Standing in the busy station, he was struck by sonder — every face a universe." },
+  { word: "Luminous", phonetic: "/ˈluː.mɪ.nəs/", pos: "adjective", definition: "Full of or shedding light; bright, radiant.", example: "The luminous moon cast long shadows across the silent garden." },
+  { word: "Verisimilitude", phonetic: "/ˌver.ɪ.sɪˈmɪl.ɪ.tjuːd/", pos: "noun", definition: "The appearance of being true or real.", example: "The novel's verisimilitude made readers forget it was fiction." },
+  { word: "Serendipity", phonetic: "/ˌser.ənˈdɪp.ɪ.ti/", pos: "noun", definition: "The occurrence of fortunate discoveries by accident.", example: "By pure serendipity, she found her lost ring while searching for her keys." },
+  { word: "Labyrinthine", phonetic: "/ˌlæb.əˈrɪn.θaɪn/", pos: "adjective", definition: "Complicated and difficult to follow; like a labyrinth.", example: "The bureaucratic process was labyrinthine, stretching across dozens of forms." },
+  { word: "Ineffable", phonetic: "/ɪˈnef.ə.bəl/", pos: "adjective", definition: "Too great or extreme to be expressed or described in words.", example: "The grief she felt was ineffable — no language could contain it." },
+  { word: "Petrichor", phonetic: "/ˈpet.rɪ.kɔːr/", pos: "noun", definition: "A pleasant smell that frequently accompanies rain falling on dry earth.", example: "After weeks of drought, the petrichor from the first rain was intoxicating." },
+  { word: "Hiraeth", phonetic: "/ˈhɪər.aɪθ/", pos: "noun", definition: "A homesickness or longing for something beloved that may never return.", example: "He felt a profound hiraeth looking at old photographs of his childhood village." },
+  { word: "Lucid", phonetic: "/ˈluː.sɪd/", pos: "adjective", definition: "Expressed clearly; easy to understand; mentally clear.", example: "Even in old age, her thoughts remained lucid and sharp." },
+  { word: "Ebullient", phonetic: "/ɪˈbʊl.i.ənt/", pos: "adjective", definition: "Cheerful and full of energy; enthusiastic.", example: "His ebullient personality lit up every room he entered." },
+  { word: "Quixotic", phonetic: "/kwɪkˈsɒt.ɪk/", pos: "adjective", definition: "Exceedingly idealistic; unrealistic and impractical.", example: "Her quixotic dream of converting the desert into a rainforest inspired many." },
+  { word: "Tenacious", phonetic: "/təˈneɪ.ʃəs/", pos: "adjective", definition: "Holding firmly to something; persistent and determined.", example: "She was tenacious in her pursuit of justice, never giving up despite setbacks." },
+  { word: "Eloquent", phonetic: "/ˈel.ə.kwənt/", pos: "adjective", definition: "Fluent or persuasive in speaking or writing.", example: "His eloquent speech moved the entire audience to tears." },
+  { word: "Pensive", phonetic: "/ˈpen.sɪv/", pos: "adjective", definition: "Engaged in deep or serious thought; dreamily thoughtful.", example: "She sat by the window in a pensive mood, watching the autumn leaves fall." },
+  { word: "Nebulous", phonetic: "/ˈneb.jʊ.ləs/", pos: "adjective", definition: "Unclear, vague, or indistinct; lacking form or clarity.", example: "The plan was still nebulous — nothing had been decided yet." },
+  { word: "Loquacious", phonetic: "/ləˈkweɪ.ʃəs/", pos: "adjective", definition: "Tending to talk a great deal; talkative.", example: "My loquacious neighbor always has a story that stretches into an hour." },
+  { word: "Resplendent", phonetic: "/rɪˈsplen.dənt/", pos: "adjective", definition: "Attractive and impressive through being richly colourful or sumptuous.", example: "The bride was resplendent in her embroidered gown." },
+  { word: "Laconic", phonetic: "/ləˈkɒn.ɪk/", pos: "adjective", definition: "Using very few words; brief and concise.", example: "Her laconic reply — just 'Fine.' — said everything without saying anything." },
+  { word: "Halcyon", phonetic: "/ˈhæl.si.ən/", pos: "adjective", definition: "Denoting a period of time in the past that was idyllically happy and peaceful.", example: "She often spoke of the halcyon days of her youth by the sea." },
+  { word: "Perspicacious", phonetic: "/ˌpɜː.spɪˈkeɪ.ʃəs/", pos: "adjective", definition: "Having a ready insight into things; shrewd and perceptive.", example: "The perspicacious detective noticed details others had completely missed." },
+  { word: "Soliloquy", phonetic: "/səˈlɪl.ə.kwi/", pos: "noun", definition: "An act of speaking one's thoughts aloud when by oneself or regardless of hearers.", example: "Hamlet's famous soliloquy begins with the words 'To be, or not to be'." },
+  { word: "Insouciant", phonetic: "/ɪnˈsuː.si.ənt/", pos: "adjective", definition: "Showing a casual lack of concern; carefree.", example: "He walked into the exam with an insouciant shrug, as if failure were impossible." },
+  { word: "Whimsical", phonetic: "/ˈwɪm.zɪ.kəl/", pos: "adjective", definition: "Playfully quaint or fanciful, especially in an appealing way.", example: "The whimsical garden was full of tiny gnomes and painted stones." },
+  { word: "Melancholy", phonetic: "/ˈmel.ən.kɒl.i/", pos: "noun/adj", definition: "A feeling of pensive sadness, typically with no obvious cause.", example: "A quiet melancholy settled over the village after the festival ended." },
+  { word: "Cognizant", phonetic: "/ˈkɒɡ.nɪ.zənt/", pos: "adjective", definition: "Having knowledge or awareness of something.", example: "She was fully cognizant of the risks involved before signing the contract." },
+  { word: "Fervent", phonetic: "/ˈfɜː.vənt/", pos: "adjective", definition: "Having or displaying a passionate intensity.", example: "He was a fervent believer in the power of education to change lives." },
+  { word: "Opulent", phonetic: "/ˈɒp.jʊ.lənt/", pos: "adjective", definition: "Ostentatiously rich and luxurious or lavish.", example: "The opulent hotel lobby was lined with marble and dripping with gold chandeliers." },
+  { word: "Tacit", phonetic: "/ˈtæs.ɪt/", pos: "adjective", definition: "Understood or implied without being stated.", example: "There was a tacit agreement between them never to speak of that night again." },
+];
+
+// ─── Greetings for May ──────────────────────────────────────────────────────
+const GREETINGS = [
+  "Good to see you, May ✨",
+  "Welcome back, May 🌸",
+  "Keep growing, May 🌿",
+  "Your words await, May 💫",
+  "Another beautiful day, May 🌷",
+];
+
+// ─── Storage ─────────────────────────────────────────────────────────────────
+function load(key, def) {
+  try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : def; } catch { return def; }
+}
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let state = {
+  wordIndex:   load('may_wotd_index', 0),
+  knownWords:  load('may_wotd_known', []),
+  reviewWords: load('may_wotd_review', []),
+  streak:      load('may_wotd_streak', 0),
+  lastDate:    load('may_wotd_lastDate', null),
+};
+
+// ─── Streak logic ─────────────────────────────────────────────────────────────
+(function updateStreak() {
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (state.lastDate === today) return;
+  if (state.lastDate === yesterday) state.streak++;
+  else if (state.lastDate !== null) state.streak = 1;
+  else state.streak = 1;
+  state.lastDate = today;
+  persist();
+})();
+
+function persist() {
+  save('may_wotd_index', state.wordIndex);
+  save('may_wotd_known', state.knownWords);
+  save('may_wotd_review', state.reviewWords);
+  save('may_wotd_streak', state.streak);
+  save('may_wotd_lastDate', state.lastDate);
+}
+
+function todayStr() {
+  return new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+function randomGreeting() {
+  return GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ─── Render helpers ───────────────────────────────────────────────────────────
+const app = document.getElementById('app');
+
+function renderStreak() {
+  return `
+    <div class="streak-banner">
+      <div class="streak-inner">
+        <div class="streak-left">
+          <div class="streak-flame">🔥</div>
+          <div>
+            <div class="streak-num">${state.streak} day${state.streak !== 1 ? 's' : ''}</div>
+            <div class="streak-text">current streak</div>
+          </div>
+        </div>
+        <div class="greeting">${randomGreeting()}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStats() {
+  const total = state.knownWords.length + state.reviewWords.length;
+  const pct = total > 0 ? Math.round((state.knownWords.length / total) * 100) : 0;
+  return `
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num">${state.knownWords.length}</div>
+        <div class="stat-label">Mastered</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">${state.reviewWords.length}</div>
+        <div class="stat-label">Reviewing</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">${state.wordIndex}</div>
+        <div class="stat-label">Studied</div>
+      </div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-labels">
+        <span>Mastery Progress</span>
+        <span>${pct}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${pct}%">
+          ${pct > 3 ? '<div class="progress-dot"></div>' : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderWordCard(wordObj, label = "Word of the Day") {
+  return `
+    <div class="card" id="wordCard">
+      <div class="card-deco">"</div>
+      <div class="card-label">
+        <div class="card-label-dot"></div>
+        ${label}
+      </div>
+      <div class="word">${wordObj.word}</div>
+      <div class="phonetic">${wordObj.phonetic}</div>
+      <div class="pos">${wordObj.pos}</div>
+      <div class="divider"><span class="divider-icon">◆</span></div>
+      <div class="definition">${wordObj.definition}</div>
+      <div class="example">"${wordObj.example}"</div>
+      <div class="btn-row">
+        <button class="btn btn-know" onclick="handleKnow()">✓ &nbsp;I know this</button>
+        <button class="btn btn-dontknow" onclick="handleDontKnow()">Still learning</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderReviewScreen() {
+  const list = state.reviewWords.map((w, i) => {
+    const wordObj = WORDS.find(x => x.word === w);
+    if (!wordObj) return '';
+    return `
+      <div class="review-card" id="rc-${i}" onclick="toggleReviewCard(${i})">
+        <div class="rc-top">
+          <div>
+            <div class="rc-word">${wordObj.word}</div>
+            <div class="rc-phonetic">${wordObj.phonetic} &middot; <em>${wordObj.pos}</em></div>
+          </div>
+          <div class="rc-toggle">⌄</div>
+        </div>
+        <div class="rc-definition">
+          ${wordObj.definition}
+          <div class="rc-example">"${wordObj.example}"</div>
+          <div class="rc-actions">
+            <button class="rc-btn rc-btn-know" onclick="event.stopPropagation(); reviewKnow('${w}')">✓ Got it!</button>
+            <button class="rc-btn rc-btn-still" onclick="event.stopPropagation(); reviewStill('${w}')">Still learning</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  app.innerHTML = `
+    ${renderStreak()}
+    ${renderStats()}
+    <div class="review-header">
+      <div class="review-title">Time to <em>Review</em></div>
+      <div class="review-sub">${state.reviewWords.length} word${state.reviewWords.length !== 1 ? 's' : ''} waiting for you · tap each to reveal</div>
+    </div>
+    ${list}
+    <button class="continue-btn" onclick="startNewWord()">Continue to New Word →</button>
+  `;
+}
+
+function renderNewWord() {
+  if (state.wordIndex >= WORDS.length) { renderAllDone(); return; }
+  const wordObj = WORDS[state.wordIndex];
+  app.innerHTML = renderStreak() + renderStats() + renderWordCard(wordObj);
+}
+
+function renderAllDone() {
+  app.innerHTML = `
+    ${renderStreak()}
+    ${renderStats()}
+    <div class="done-screen">
+      <div class="done-card">
+        <span class="done-icon">🌸</span>
+        <div class="done-title">Magnificent, May!</div>
+        <div class="done-sub">You've journeyed through all ${WORDS.length} words in the collection. True mastery comes with repetition — keep reviewing your learning words.</div>
+        ${state.reviewWords.length > 0
+          ? `<button class="continue-btn" onclick="renderReviewScreenFull()" style="margin-top:0">Review your words</button>`
+          : `<p style="color:var(--green);font-size:14px;letter-spacing:0.05em">Every word mastered. You're extraordinary ✨</p>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function renderReviewScreenFull() {
+  if (state.reviewWords.length === 0) { renderNewWord(); return; }
+  renderReviewScreen();
+}
+
+// ─── Actions ─────────────────────────────────────────────────────────────────
+function handleKnow() {
+  const word = WORDS[state.wordIndex].word;
+  state.knownWords.push(word);
+  state.wordIndex++;
+  persist();
+  showToast('✨ Brilliant! Added to your mastered words.');
+  const card = document.getElementById('wordCard');
+  card.classList.add('slide-out-left');
+  setTimeout(renderNewWord, 350);
+}
+
+function handleDontKnow() {
+  const word = WORDS[state.wordIndex].word;
+  if (!state.reviewWords.includes(word)) state.reviewWords.push(word);
+  state.wordIndex++;
+  persist();
+  showToast('🌱 Added to review — you\'ll master it soon!');
+  const card = document.getElementById('wordCard');
+  card.classList.add('slide-out-left');
+  setTimeout(renderNewWord, 350);
+}
+
+function toggleReviewCard(i) {
+  document.getElementById(`rc-${i}`).classList.toggle('expanded');
+}
+
+function reviewKnow(word) {
+  state.reviewWords = state.reviewWords.filter(w => w !== word);
+  state.knownWords.push(word);
+  persist();
+  showToast('🎉 Moved to mastered — well done, May!');
+  renderReviewScreen();
+}
+
+function reviewStill(word) {
+  showToast('💪 Keep at it — repetition builds mastery.');
+}
+
+function startNewWord() { renderNewWord(); }
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+document.getElementById('dateBadge').textContent = todayStr();
+
+if (state.reviewWords.length > 0) {
+  renderReviewScreen();
+} else {
+  renderNewWord();
+}
+</script>
+</body>
+</html>
